@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4048736;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4262815;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
   out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', ocean: 'Ocean side', above: 'Above' }],
@@ -9,12 +9,14 @@ const TABS = {
     'First floor': { entry: 'Entry', entry2: 'Entry, blank wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
     'Second floor': { stair: 'Stair hall', bed1: 'Bedroom 1', bath1: 'Bath 1', laundry: 'Laundry', bed2: 'Bedroom 2', bath2: 'Bath 2', bed3: 'Bedroom 3', bath3: 'Bath 3', porch: 'Ocean porch' },
     'Third floor': { kitchen: 'Kitchen', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', office: 'Office' },
+    'Chandelier': { rain1: 'From the entry, looking up', rain2: 'From the second floor', rain3: 'From the third floor, looking down' },
     'Looking out': { w_st2: 'Stair hall, second floor', w_st3: 'Stair hall, third floor', w_liv: 'Living room, south', w_por2: 'Second floor porch, south', w_por3: 'Third floor porch, south', w_bed1: 'Bedroom 1, north', w_bed2: 'Bedroom 2, north', w_kit: 'Kitchen, north', w_bed4: 'Bedroom 4, north', w_sea: 'Third floor porch, ocean' } }],
 };
 // The designer's either/or choices, shown in the room they belong to
 const PICKS = {
   stool: ['Island stools', { a: 'A: rope back', b: 'C: cane back' }, /^(Kitchen|Dining)$/], cof: ['Coffee table', { a: 'A: block', b: 'B: open shelf' }, /^Living room$/], cons: ['TV console', { a: 'A: blue', b: 'B: burl wood' }, /^Living room$/],
   pdin: ['Porch table', { a: 'A: round, 8 chairs', b: 'B: long, with bench' }, /^Third floor porch$/], plng: ['Porch seating', { a: 'Sofa set', b: 'Sectional' }, /^Third floor porch$/], bed1: ['On the bath wall', { a: 'Dresser', b: 'Desk' }, /^Bedroom 1$/],
+  rcnt: ['Chandelier', { a: '60 lights', b: '48 lights' }, /^(Entry|Stairs|Second floor hall|Third floor hall)$/], rain: ['Finish', { a: 'Gold', b: 'Nickel' }, /^(Entry|Stairs|Second floor hall|Third floor hall)$/],
   wall2: ['Wall color', { cel: 'Celestial', pic: 'As in the photo' }, /^Bedroom 2$/], wall3: ['Wall color', { wish: 'Wishful Blue', brea: 'Breathtaking' }, /^Bedroom 3$/],
 };
 const chosen = Object.fromEntries(Object.entries(PICKS).map(([k, p]) => [k, Object.keys(p[1])[0]]));

@@ -43,6 +43,10 @@ const ROOMS = {
   dining:  [[28.2, 35.1, 19.7], [38.4, 32.0, 13.6], 68],
   living:  [[28.4, 35.1, 21.2], [38.8, 32.6, 32.6], 68],
   porch3:  [[58.8, 35.1, 28.6], [52.0, 32.0, 14.0], 70],
+  // the chandelier: standing in the well, then at the rail on each floor above
+  rain1:   [[18.2, 9.4, 28.3], [18.2, 32, 33.9], 84],
+  rain2:   [[17.4, 22.3, 24.2], [18.3, 21.6, 32], 84],
+  rain3:   [[24.2, 35.1, 25.0], [17.6, 30.2, 31], 80],
   // looking out: standing at a window or rail, facing the house next door or the Gulf
   w_st2:   [[18.0, 22.3, 26.1], [17.4, 21.6, 66], 72],
   w_st3:   [[18.0, 35.1, 26.1], [17.4, 29.5, 66], 72],
@@ -56,7 +60,7 @@ const ROOMS = {
   w_sea:   [[58.6, 35.1, 26.0], [200, 29, 30], 80],
 };
 const CUT = { 1: 10.5, 2: 23.3333, 3: 36.1667 };      // lift-off height for each story: 6'-6" above its floor
-const INDOOR = /^([tfn]_\w+|poly|teaktop|paint|itrim|ceil|oak|tread|steelblk|steel|cab|cabblue|cablaun|linen|fabric|blue|wood2|quartz|white|shadow|black|tile|tile2|epoxy|rug|shade|art|mirror|cable|drop|seam|nickel|accentdk|accent|uphol|throw|stripe|sea|rugblue|rugtan)$/;
+const INDOOR = /^([tfn]_\w+|poly|teaktop|paint|itrim|ceil|oak|tread|steelblk|steel|cab|cabblue|cablaun|linen|fabric|blue|wood2|quartz|white|shadow|black|tile|tile2|epoxy|rug|shade|art|mirror|cable|drop|dropcore|gold|seam|nickel|accentdk|accent|uphol|throw|stripe|sea|rugblue|rugtan)$/;
 const HOUSE = /^(house|roof|stairin|railglass|railcable|furn|porchf|stair|dr\d+|o_\w+)$/, WILD = /^(area|far|yard|hoodS|hoodN|pcrown|ptrunk|shrub)$/;
 function makeScene(canvas) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.localClippingEnabled = true;
@@ -87,6 +91,14 @@ function makeScene(canvas) {
   const blade = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
   return { r, scene, cam, sun, setSun, blade, room };
 }
+// A soft warm glow at each crystal: one point per droplet, found from the glowing cores
+function halo(o, S, parts) {
+  const p = o.geometry.attributes.position, per = 54, n = p.count / per, at = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let j = 0; j < per; j++) { at[i * 3] += p.getX(i * per + j) / per; at[i * 3 + 1] += p.getY(i * per + j) / per; at[i * 3 + 2] += p.getZ(i * per + j) / per; }
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,206,120,.7)'); r.addColorStop(.3, 'rgba(255,196,104,.27)'); r.addColorStop(1, 'rgba(255,190,100,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(at, 3));
+  const m = new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 1.15 * FT, transparent: true, depthWrite: false, clippingPlanes: [S.blade] })); m.name = 'stairin__halo'; m.renderOrder = 1; m.raycast = () => {}; o.add(m);
+}
 function lift(S, parts, n) {           // n = story to look down on, 0 = whole house
   S.blade.constant = n ? CUT[n] * FT : 1e4;
   for (const k of [1, 2, 3]) (parts['cap' + k] || []).forEach(o => o.visible = k === n);
@@ -97,11 +109,13 @@ function dress(root, S) {
     if (!o.isMesh) return;
     const n = o.name.split('__')[0]; (parts[n] = parts[n] || []).push(o);
     if (HOUSE.test(n)) { const k = o.material.name; if (!twin[k]) { twin[k] = o.material.clone(); twin[k].name = k; twin[k].clippingPlanes = [S.blade]; twin[k].clipShadows = true; } o.material = twin[k]; }
-    const m = o.material, clear = /^(glass|railglass|glassedge|glow|drop)$/.test(m.name);
+    const m = o.material, clear = /^(glass|railglass|glassedge|glow|drop|dropcore)$/.test(m.name);
     o.castShadow = n !== 'far' && !clear && !/water|street|paver|bed|dune|surf|farland|grass|pavers|concrete$|led|cable|^cap/.test(m.name) && !/^cap/.test(n); o.receiveShadow = !clear;
     m.envMapIntensity = /^(glass|railglass)$/.test(m.name) ? 3.2 : /mirror|steel$|water/.test(m.name) ? 1.05 : .5; if (m.map) m.map.anisotropy = S.r.capabilities.getMaxAnisotropy();
-    if (INDOOR.test(m.name)) { m.envMap = S.room; m.envMapIntensity = /mirror|steel$|cable/.test(m.name) ? .9 : /steelblk|black/.test(m.name) ? .75 : .6; }
+    if (INDOOR.test(m.name)) { m.envMap = S.room; m.envMapIntensity = /^gold$/.test(m.name) ? 1.25 : /mirror|steel$|cable/.test(m.name) ? .9 : /steelblk|black/.test(m.name) ? .75 : .6; }
     if (/^(dune|surf)$/.test(m.name)) m.envMapIntensity = .42;
+    if (m.name === 'drop') { m.envMapIntensity = 1.6; m.depthWrite = false; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>', 'float rim = 1. - abs(dot(normal, normalize(vViewPosition))); diffuseColor.a = mix(.10, .80, rim * rim);\n#include <output_fragment>'); }; }
+    if (m.name === 'dropcore') halo(o, S, parts);
     if (m.name === 'glow') { m.polygonOffset = true; m.polygonOffsetFactor = -2; }
     o.renderOrder = m.name === 'glow' ? 1 : m.name === 'drop' ? 2 : m.name === 'railglass' ? 3 : m.name === 'glass' ? 4 : 0;
   });
@@ -123,9 +137,9 @@ function plant(root, parts, inst) {
       root.add(m); (parts['p_' + tag] = parts['p_' + tag] || []).push(m); } }
   for (const k of ['pcrown', 'ptrunk', 'shrub', 'shrub2']) (parts[k] || []).forEach(o => o.visible = false);
 }
-const WALLS = { wall2: { cel: ['#98b3d0', '#7089a6'], pic: ['#7d97a9', '#566d7d'] }, wall3: { wish: ['#d8dde6'], brea: ['#c7d1e1'] } };      // accent walls: bedroom 2 (SW 6808 Celestial, or the photo's blue) and bedroom 3 (SW 6813 or SW 6814)
-const WMAT = { wall2: ['accent', 'accentdk'], wall3: ['n_wall3'] };
-function paintWall(parts, w, k) { (parts.furn || []).forEach(o => { const i = WMAT[w].indexOf(o.material.name); if (i >= 0) o.material.color.set(WALLS[w][k][i]).convertSRGBToLinear(); }); }
+const WALLS = { wall2: { cel: ['#98b3d0', '#7089a6'], pic: ['#7d97a9', '#566d7d'] }, wall3: { wish: ['#d8dde6'], brea: ['#c7d1e1'] }, rain: { a: ['#d9bd85'], b: ['#d5d4d0'] } };      // accent walls: bedroom 2 (SW 6808 Celestial, or the photo's blue) and bedroom 3 (SW 6813 or SW 6814)
+const WMAT = { wall2: ['accent', 'accentdk'], wall3: ['n_wall3'], rain: ['gold'] };
+function paintWall(parts, w, k) { [...(parts.furn || []), ...(parts.stairin || []), ...(parts.o_rcnt_a || [])].forEach(o => { const i = WMAT[w].indexOf(o.material.name); if (i >= 0) o.material.color.set(WALLS[w][k][i]).convertSRGBToLinear(); }); }
 // Room names, first match wins: name, floor height range (ft above sea level), east and south extents
 const PLACES = [
   ['Garage', 8, 12.6, .3, 31, .3, 21.4], ['Garage steps', 8.6, 13, 25.6, 31.2, 5, 16.3], ['Entry porch', 11.8, 13, .9, 9.2, 22, 36.2], ['Covered pool porch', 11, 13, 31, 61.8, 0, 15.9],
