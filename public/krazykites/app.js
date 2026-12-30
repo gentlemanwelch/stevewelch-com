@@ -1,13 +1,13 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4783003;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4940951;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
-  out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', above: 'Above' }],
+  out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', lawn: 'Lawn', lawntop: 'Lawn from above', above: 'Above' }],
   area:  ['Neighbors', { over: 'From above', row: 'From the street', gap: 'Between the houses', beach: 'From the dunes', walkway: 'Beach walkway', aerial: 'Straight down' }],
   floors:['Floor by floor', { floor3: 'Third floor', floor2: 'Second floor', floor1: 'First floor' }],
   in:    ['Step inside', {
     'First floor': { entry: 'Entry', entry2: 'Entry, long wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
-    'Pool': { pool2: 'Fountain wall', pool4: 'Shelf between the posts', pool3: 'Spa' },
+    'Pool': { pool2: 'Fountain wall', pool4: 'Shelf between the posts', pool3: 'Spa', lawn1: 'Lawn' },
     'Second floor': { stair: 'Stair hall', bed1: 'Bedroom 1', bath1: 'Bath 1', laundry: 'Laundry', bed2: 'Bedroom 2', bath2: 'Bath 2', bed3: 'Bedroom 3', bath3: 'Bath 3', porch: 'Ocean porch' },
     'Third floor': { kitchen: 'Kitchen', kit2: 'Kitchen, range', kit3: 'Kitchen, refrigerator', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', powder: 'Powder room', office: 'Office' },
     'Chandelier': { rain1: 'From the entry, looking up', rain2: 'From the second floor', rain3: 'From the third floor, looking down' },
@@ -15,7 +15,8 @@ const TABS = {
 };
 // The designer's either/or choices, shown in the room they belong to
 const PICKS = {
-  ptile: ['Pool tile', { a: 'As drawn (discontinued)', b: 'Melody Cobalt' }, /^(Covered pool porch|Pool deck)$/], elap: ['Entry wall', { a: 'White shiplap', b: 'Plain' }, /^Entry$/],
+  ptile: ['Pool tile', { a: 'As drawn (discontinued)', b: 'Melody Cobalt' }, /^(Covered pool porch|Pool deck)$/], pdk: ['Open pool deck', { a: 'TimberTech boards', b: 'Shell Beige stone' }, /^(Covered pool porch|Pool deck)$/, ['water']],
+  lawn: ['Grass depth', { a: 'In line with next door', b: 'Shorter lawn' }, /^(Lawn|Ocean porch|Third floor porch)$/, ['lawn', 'lawntop', 'ocean']], elap: ['Entry wall', { a: 'White shiplap', b: 'Plain' }, /^Entry$/],
   ecab: ['Upper cabinets beside the ocean windows', { a: 'None, as on the plan', b: 'Both sides' }, /^(Kitchen|Dining)$/],
   stool: ['Island stools', { a: 'A: rope back', b: 'C: cane back' }, /^(Kitchen|Dining)$/], cof: ['Coffee table', { a: 'A: block', b: 'B: open shelf' }, /^Living room$/], cons: ['TV console', { a: 'A: blue', b: 'B: burl wood' }, /^Living room$/],
   pdin: ['Porch table', { a: 'A: round, 8 chairs', b: 'B: long, with bench' }, /^Third floor porch$/], plng: ['Porch seating', { a: 'Sofa set', b: 'Sectional' }, /^Third floor porch$/], bed1: ['On the bath wall', { a: 'Dresser', b: 'Desk' }, /^Bedroom 1$/],
@@ -42,7 +43,7 @@ if (S) {
     S.r.render(S.scene, S.cam); place(); };
   const ask = () => { if (!due) { due = true; requestAnimationFrame(draw); } };
   const show = () => { lift(S, parts, cut); const hidePlants = cut || (QS[cur.slice(1) - 1] || {}).hide && tab === 'ask';
-    for (const [k, v] of Object.entries({ fence: on.fence, plants: on.plants && !hidePlants, hoodN: on.near && !cut && block !== 'n', p_n: on.near && !cut && block !== 'n', hoodS: on.near && !cut && block !== 's', p_s: on.near && !cut && block !== 's', railglass: rail.v === 'glass', railcable: rail.v === 'cable', ...Object.fromEntries(Object.keys(PICKS).filter(k => !WALLS[k]).flatMap(k => ['a', 'b'].map(o => [`o_${k}_${o}`, chosen[k] === o]))) })) (parts[k] || []).forEach(o => o.visible = v); S.r.shadowMap.needsUpdate = true; ask(); };
+    for (const [k, v] of Object.entries({ fence: on.fence, plants: on.plants && !hidePlants, p_u: on.plants && !hidePlants, hoodN: on.near && !cut && block !== 'n', p_n: on.near && !cut && block !== 'n', hoodS: on.near && !cut && block !== 's', p_s: on.near && !cut && block !== 's', railglass: rail.v === 'glass', railcable: rail.v === 'cable', ...Object.fromEntries(Object.keys(PICKS).filter(k => !WALLS[k]).flatMap(k => ['a', 'b'].map(o => [`o_${k}_${o}`, chosen[k] === o]))) })) (parts[k] || []).forEach(o => o.visible = v); S.r.shadowMap.needsUpdate = true; ask(); };
   ctl.addEventListener('change', ask); ctl.addEventListener('start', () => { fly = null; if (tab !== 'ask' && tab !== 'floors') press(''); });
   const press = v => { document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
   const size = () => { const w = stage.clientWidth, h = stage.clientHeight, a = w / h; S.r.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); S.r.setSize(w, h, false); S.cam.aspect = a;
@@ -50,7 +51,7 @@ if (S) {
   const go = (v, jump) => {
     const q = tab === 'ask' ? QS[v.slice(1) - 1] : null, was = inside, wasCut = cut; cur = v; press(v);
     const [p, t, wide] = q ? [q.p, q.t, q.f] : tab === 'in' ? ROOMS[v] : VIEWS[v]; inside = q ? !!q.in : tab === 'in'; block = inside || !HOOD ? '' : p[0] > -12 && p[0] < 80 && p[2] > 60 ? 's' : p[0] > -25 && p[0] < 70 && p[2] < -38 ? 'n' : ''; cut = tab === 'floors' ? +v.slice(5) : 0;
-    S.setSun(v === 'pool' || v === 'ocean' || v === 'porch' || v === 'porch3' || v === 'poolp' || v === 'w_sea' || v === 'beach' || v === 'walkway'); S.r.toneMappingExposure = inside ? 1.2 : 1; ctl.enabled = !inside; fly = null; lens = wide || 60;
+    S.setSun(/^lawn/.test(v) || v === 'pool' || v === 'ocean' || v === 'porch' || v === 'porch3' || v === 'poolp' || v === 'w_sea' || v === 'beach' || v === 'walkway'); S.r.toneMappingExposure = inside ? 1.2 : 1; ctl.enabled = !inside; fly = null; lens = wide || 60;
     if (inside) { S.cam.position.copy(V(p)); face(V(t).sub(V(p))); aim(); }
     else if (jump || calm || was || cut !== wasCut) { S.cam.position.copy(V(p)); ctl.target.copy(V(t)); ctl.update(); }
     else fly = { a: S.cam.position.clone(), b: V(p), c: ctl.target.clone(), d: V(t), t: performance.now(), ms: 900 };
@@ -60,7 +61,7 @@ if (S) {
     size(); show(); };
   let shown = '';
   const picks = (q, v) => { // which switches belong to the spot you are standing in
-    const w = inside ? $('where').textContent : '', ks = q ? [] : Object.keys(PICKS).filter(k => inside && PICKS[k][2].test(w)); $('seg').hidden = tab === 'area' || (q ? v !== 'q2' : inside && !/Entry|Stairs|hall|First floor living/.test(w));
+    const w = inside ? $('where').textContent : '', ks = q ? [] : Object.keys(PICKS).filter(k => inside ? PICKS[k][2].test(w) : (PICKS[k][3] || []).includes(v)); $('seg').hidden = tab === 'area' || (q ? v !== 'q2' : inside && !/Entry|Stairs|hall|First floor living/.test(w));
     if (shown === ks.join()) return; shown = ks.join(); $('picks').innerHTML = ks.map(k => `<div class="seg"><span id="p-${k}">${PICKS[k][0]}</span><div role="group" aria-labelledby="p-${k}">${Object.entries(PICKS[k][1]).map(([o, n]) => `<button data-p="${k}" data-o="${o}" aria-pressed="${chosen[k] === o}">${n}</button>`).join('')}</div></div>`).join(''); };
   const TIPS = { out: 'Drag to turn the house. Scroll or pinch to zoom.', area: 'Drag to turn. Scroll or pinch to zoom.', floors: 'Everything above this floor is taken away. Tap any room to step inside it.', in: matchMedia('(pointer:coarse)').matches ? 'Push the round pad to walk. Drag anywhere else to look around.' : 'Walk with the arrow keys or the round pad. Drag to look around. Click the floor to go there.' };
   const dressTab = (q, v) => { $('under').hidden = tab === 'floors'; picks(q, v); const side = block && on.near && !cut && 'The house next door is hidden here so you can see this side.'; $('tip').hidden = !(side || TIPS[tab]); $('tip').textContent = side || TIPS[tab] || ''; $('tip').dataset.w = ''; $('tip').classList.toggle('top', tab === 'in'); };

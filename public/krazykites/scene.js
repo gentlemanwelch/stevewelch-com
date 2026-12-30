@@ -7,6 +7,8 @@ const VIEWS = {                       // camera position and target, in feet: ea
   pool:   [[116, 42, -54], [34, 20, 13]],
   water:  [[71, 27, -23], [47, 2.5, -4], 44],
   ocean:  [[158, 26, 40], [36, 23, 17]],
+  lawn:   [[164, 58, 34], [66, 2, -14], 52],
+  lawntop:[[78, 150, 4], [77.9, 0, -8], 60],
   above:  [[-66, 122, 84], [20, 12, 14]],
   south:  [[4, 23, 134], [20, 25.5, 36]],
   over:   [[-262, 190, 150], [34, 4, 6]],
@@ -28,6 +30,7 @@ const ROOMS = {
   play2:   [[51.0, 9.6, 31.6], [55.0, 7.9, 23.2], 62],
   bunkbath:[[44.8, 9.4, 20.2], [56, 6.2, 19.0], 74],
   poolp:   [[33.2, 8.2, 13.2], [51, 4.6, 5.2], 64],
+  lawn1:   [[84.0, 7.4, 30.0], [70, 3.2, -30], 74],
   pool2:   [[33.0, 8.6, -2.6], [50, 2.6, -6.6], 74],
   pool3:   [[59.0, 8.4, 1.1], [50.6, 2.4, -7.0], 82],
   pool4:   [[47.9, 8.2, 8.4], [45.4, 2.4, -7.0], 76],
@@ -111,7 +114,7 @@ function lift(S, parts, n) {           // n = story to look down on, 0 = whole h
   for (const k of [1, 2, 3]) (parts['cap' + k] || []).forEach(o => o.visible = k === n);
 }
 // The pool sits on the shaded north side: its finishes carry a little of their own light so they read in the colors of the pool company's drawing.
-const LIFT = { marina: [.30, .36, .38], marinalt: [.36, .36, .35], ptile_a: [.10, .10, .11], ptile_b: [.2, .2, .22], ledge: [.19, .15, .12], coping: [.42, .36, .27], pdeck: [.27, .22, .15], mulch: [.12, .10, .09], shipceil: [.24, .24, .235], shiplap: [.05, .05, .05], shipv: [.05, .05, .05], lid: [.3, .26, .18] };
+const LIFT = { marina: [.30, .36, .38], marinalt: [.36, .36, .35], ptile_a: [.10, .10, .11], ptile_b: [.2, .2, .22], ledge: [.19, .15, .12], coping: [.42, .36, .27], pdeck: [.27, .22, .15], mulch: [.12, .10, .09], shipceil: [.24, .24, .235], shiplap: [.05, .05, .05], shipv: [.05, .05, .05], lid: [.3, .26, .18], shellb: [.32, .265, .165] };
 let ripple;
 function ripples(n = 128) {        // tileable small waves for the pool surface
   if (ripple) return ripple; const d = new Uint8Array(n * n * 4), W = [[2, 1, .9, 0], [-1, 3, .8, 1.3], [4, -2, .5, 2.1], [3, 5, .35, .4], [-6, 2, .3, 3.3], [7, 6, .18, 5]];
@@ -125,7 +128,7 @@ function dress(root, S) {
     const n = o.name.split('__')[0]; (parts[n] = parts[n] || []).push(o);
     if (HOUSE.test(n)) { const k = o.material.name; if (!twin[k]) { twin[k] = o.material.clone(); twin[k].name = k; twin[k].clippingPlanes = [S.blade]; twin[k].clipShadows = true; } o.material = twin[k]; }
     const m = o.material, clear = /^(glass|railglass|glassedge|glow|drop|dropcore|poolwater|poolfilm|fall|spill|foam)$/.test(m.name);
-    o.castShadow = n !== 'far' && !clear && !/water|street|paver|bed|dune|surf|farland|grass|pavers|concrete$|led|cable|^cap/.test(m.name) && !/^cap/.test(n); o.receiveShadow = !clear;
+    o.castShadow = n !== 'far' && !clear && !/water|street|paver|bed|dune|surf|farland|grass|lawn|pavers|concrete$|led|cable|^cap/.test(m.name) && !/^cap/.test(n); o.receiveShadow = !clear;
     m.envMapIntensity = /^(glass|railglass)$/.test(m.name) ? 3.2 : /mirror|steel$|water/.test(m.name) ? 1.05 : .5; if (m.map) m.map.anisotropy = S.r.capabilities.getMaxAnisotropy();
     if (INDOOR.test(m.name)) { m.envMap = S.room; m.envMapIntensity = /^gold$/.test(m.name) ? 1.25 : /mirror|steel$|cable/.test(m.name) ? .9 : /steelblk|black/.test(m.name) ? .75 : .6; }
     if (/^(dune|surf)$/.test(m.name)) m.envMapIntensity = .42;
@@ -145,7 +148,7 @@ function dress(root, S) {
 const TONES = [['#a9a94e', '#8f9a47', '#b9b057', '#7f8c45', '#9b9150'], ['#7fae4e', '#6b9a42', '#8dbb58', '#5f8a3c']];
 function plant(root, parts, inst) {
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), K = new THREE.Vector3(), col = new THREE.Color();
-  for (const tag of ['a', 'n', 's']) for (const kind of ['fan', 'shrub']) {
+  for (const tag of ['a', 'n', 's', 'u']) for (const kind of ['fan', 'shrub']) {
     const L = inst.filter(i => i[0] === kind && i[1] === tag); if (!L.length) continue;
     for (const src of kind === 'fan' ? ['pcrown', 'ptrunk'] : [tag === 'a' ? 'shrub' : 'shrub2']) for (const o of parts[src] || []) {
       const m = new THREE.InstancedMesh(o.geometry, o.material, L.length); m.name = 'p_' + tag; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = src !== 'shrub';
@@ -166,6 +169,6 @@ const PLACES = [
   ['Bedroom 2 hall', 25, 26, 26.3, 45.3, 11.5, 19.6], ['Bedroom 3', 25, 26, 32.9, 45.6, 17.6, 29.9], ['Bath 3', 25, 26, 27, 45.4, 29.9, 35.1], ['Second floor hall', 25, 26, 9.4, 32.9, 17, 37.2], ['Ocean porch', 25, 26, 45.6, 60, 16.4, 36], ['Bedroom 1 balcony', 25, 26, -3.1, .9, -.2, 22.3], ['Front porch, second floor', 25, 26, .9, 9.4, 22, 36],
   ['Office', 38, 39, .9, 11, 11.4, 21.4], ['Bedroom 4', 38, 39, .9, 15.3, .9, 15.5], ['Bath 4', 38, 39, 15.3, 21.2, .9, 14.2], ['Powder room', 38, 39, 15.3, 21.2, 14.2, 19.7], ['Bedroom 4 closet', 38, 39, 21.2, 24.5, 6.9, 14], ['Pantry', 38, 39, 20.2, 26.8, .9, 6], ['Kitchen', 38, 39, 26.8, 47.4, .9, 12.6], ['Dining', 38, 39, 26.8, 45.4, 12.6, 20.3], ['Living room', 38, 39, 26.8, 45.5, 20.3, 37.4], ['Third floor hall', 38, 39, 9.4, 26.8, 15.5, 37.2],
   ['Third floor porch', 38, 39, 45.5, 61.8, -.2, 36], ['Bedroom 4 balcony', 38, 39, -3.1, .9, -.2, 22.3], ['Front porch, third floor', 38, 39, .9, 9.4, 22, 36],
-  ['Stairs', 12.8, 38.3, 9.4, 26.8, 26.5, 36], ['Spiral stair', 25.7, 38.3, 46.5, 52.2, 29, 34.7], ['Outside stair', 9, 25.5, 46, 74, 34, 58], ['Pool deck', 10, 13.5, 26, 64, -11, 3], ['Outside', 0, 99, -999, 999, -999, 999],
+  ['Stairs', 12.8, 38.3, 9.4, 26.8, 26.5, 36], ['Spiral stair', 25.7, 38.3, 46.5, 52.2, 29, 34.7], ['Outside stair', 9, 25.5, 46, 74, 34, 58], ['Pool deck', 10, 13.5, 26, 64, -11, 3], ['Lawn', 10, 11.6, 59, 95, -14.5, 40], ['Outside', 0, 99, -999, 999, -999, 999],
 ];
 const placeAt = (x, s, h) => PLACES.find(p => h >= p[1] && h <= p[2] && x >= p[3] && x <= p[4] && s >= p[5] && s <= p[6])[0];
