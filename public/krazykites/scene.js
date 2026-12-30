@@ -5,6 +5,7 @@ const VIEWS = {                       // camera position and target, in feet: ea
   street: [[-98, 13, 80], [9, 24.5, 18]],
   entry:  [[-37, 7, 36], [4, 11, 25]],
   pool:   [[116, 42, -54], [34, 20, 13]],
+  water:  [[71, 27, -23], [47, 2.5, -4], 44],
   ocean:  [[158, 26, 40], [36, 23, 17]],
   above:  [[-66, 122, 84], [20, 12, 14]],
   south:  [[4, 23, 134], [20, 25.5, 36]],
@@ -27,6 +28,9 @@ const ROOMS = {
   play2:   [[51.0, 9.6, 31.6], [55.0, 7.9, 23.2], 62],
   bunkbath:[[44.8, 9.4, 20.2], [56, 6.2, 19.0], 74],
   poolp:   [[33.2, 8.2, 13.2], [51, 4.6, 5.2], 64],
+  pool2:   [[33.0, 8.6, -2.6], [50, 2.6, -6.6], 74],
+  pool3:   [[59.0, 8.4, 1.1], [50.6, 2.4, -7.0], 82],
+  pool4:   [[47.9, 8.2, 8.4], [45.4, 2.4, -7.0], 76],
   stair:   [[24, 22.3, 24.6], [13, 20.6, 34]],
   bed1:    [[2.2, 22.3, 16.4], [8.4, 19.2, 2.5], 66],
   bath1:   [[20.6, 22.3, 5.2], [17.6, 18.0, 9.8], 80],
@@ -38,8 +42,11 @@ const ROOMS = {
   porch:   [[57.6, 22.3, 20.4], [49.6, 23.2, 31.6], 64],
   bed4:    [[13.7, 35.1, 11.2], [5.2, 32.0, 3.4], 72],
   bath4:   [[18.3, 35.1, 7.3], [17.4, 31.2, 1.2], 80],
+  powder:  [[20.3, 35.1, 18.1], [16.9, 32.2, 14.9], 84],
   office:  [[10.0, 35.1, 13.6], [3.4, 32.0, 20.4], 70],
   kitchen: [[43.6, 35.1, 19.4], [33.6, 33.4, 3]],
+  kit2:    [[42.9, 35.1, 5.6], [34.6, 33.3, 1.6], 70],
+  kit3:    [[34.6, 35.1, 5.3], [25.4, 33.4, 9.6], 74],
   dining:  [[28.2, 35.1, 19.7], [38.4, 32.0, 13.6], 68],
   living:  [[28.4, 35.1, 21.2], [38.8, 32.6, 32.6], 68],
   porch3:  [[58.8, 35.1, 28.6], [52.0, 32.0, 14.0], 70],
@@ -60,7 +67,7 @@ const ROOMS = {
   w_sea:   [[58.6, 35.1, 26.0], [200, 29, 30], 80],
 };
 const CUT = { 1: 10.5, 2: 23.3333, 3: 36.1667 };      // lift-off height for each story: 6'-6" above its floor
-const INDOOR = /^([tfn]_\w+|poly|teaktop|paint|itrim|ceil|oak|tread|steelblk|steel|cab|cabblue|cablaun|linen|fabric|blue|wood2|quartz|white|shadow|black|tile|tile2|epoxy|rug|shade|art|mirror|cable|drop|dropcore|gold|seam|nickel|accentdk|accent|uphol|throw|stripe|sea|rugblue|rugtan)$/;
+const INDOOR = /^([tfn]_\w+|poly|teaktop|paint|itrim|ceil|oak|tread|steelblk|steel|cab|cabblue|cablaun|linen|fabric|blue|wood2|quartz|white|shadow|black|tile|tile2|epoxy|rug|shade|art|mirror|cable|drop|dropcore|gold|shiplap|shipv|shipceil|seam|nickel|accentdk|accent|uphol|throw|stripe|sea|rugblue|rugtan)$/;
 const HOUSE = /^(house|roof|stairin|railglass|railcable|furn|porchf|stair|dr\d+|o_\w+)$/, WILD = /^(area|far|yard|hoodS|hoodN|pcrown|ptrunk|shrub)$/;
 function makeScene(canvas) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.localClippingEnabled = true;
@@ -103,21 +110,32 @@ function lift(S, parts, n) {           // n = story to look down on, 0 = whole h
   S.blade.constant = n ? CUT[n] * FT : 1e4;
   for (const k of [1, 2, 3]) (parts['cap' + k] || []).forEach(o => o.visible = k === n);
 }
+// The pool sits on the shaded north side: its finishes carry a little of their own light so they read in the colors of the pool company's drawing.
+const LIFT = { marina: [.30, .36, .38], marinalt: [.36, .36, .35], ptile_a: [.10, .10, .11], ptile_b: [.2, .2, .22], ledge: [.19, .15, .12], coping: [.42, .36, .27], pdeck: [.27, .22, .15], mulch: [.12, .10, .09], shipceil: [.24, .24, .235], shiplap: [.05, .05, .05], shipv: [.05, .05, .05], lid: [.3, .26, .18] };
+let ripple;
+function ripples(n = 128) {        // tileable small waves for the pool surface
+  if (ripple) return ripple; const d = new Uint8Array(n * n * 4), W = [[2, 1, .9, 0], [-1, 3, .8, 1.3], [4, -2, .5, 2.1], [3, 5, .35, .4], [-6, 2, .3, 3.3], [7, 6, .18, 5]];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, b = 0; for (const [i, j, k, p] of W) { const c = Math.cos(2 * Math.PI * (i * x + j * y) / n + p) * k; a += c * i; b += c * j; } const l = Math.hypot(a, b, 9), o = (y * n + x) * 4; d[o] = 127.5 + 127.5 * a / l; d[o + 1] = 127.5 + 127.5 * b / l; d[o + 2] = 127.5 + 127.5 * 9 / l; d[o + 3] = 255; }
+  ripple = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); ripple.wrapS = ripple.wrapT = THREE.RepeatWrapping; ripple.magFilter = THREE.LinearFilter; ripple.minFilter = THREE.LinearMipmapLinearFilter; ripple.generateMipmaps = true; ripple.needsUpdate = true; return ripple;
+}
 function dress(root, S) {
   const parts = {}, twin = {};
   root.traverse(o => {
     if (!o.isMesh) return;
     const n = o.name.split('__')[0]; (parts[n] = parts[n] || []).push(o);
     if (HOUSE.test(n)) { const k = o.material.name; if (!twin[k]) { twin[k] = o.material.clone(); twin[k].name = k; twin[k].clippingPlanes = [S.blade]; twin[k].clipShadows = true; } o.material = twin[k]; }
-    const m = o.material, clear = /^(glass|railglass|glassedge|glow|drop|dropcore)$/.test(m.name);
+    const m = o.material, clear = /^(glass|railglass|glassedge|glow|drop|dropcore|poolwater|poolfilm|fall|spill|foam)$/.test(m.name);
     o.castShadow = n !== 'far' && !clear && !/water|street|paver|bed|dune|surf|farland|grass|pavers|concrete$|led|cable|^cap/.test(m.name) && !/^cap/.test(n); o.receiveShadow = !clear;
     m.envMapIntensity = /^(glass|railglass)$/.test(m.name) ? 3.2 : /mirror|steel$|water/.test(m.name) ? 1.05 : .5; if (m.map) m.map.anisotropy = S.r.capabilities.getMaxAnisotropy();
     if (INDOOR.test(m.name)) { m.envMap = S.room; m.envMapIntensity = /^gold$/.test(m.name) ? 1.25 : /mirror|steel$|cable/.test(m.name) ? .9 : /steelblk|black/.test(m.name) ? .75 : .6; }
     if (/^(dune|surf)$/.test(m.name)) m.envMapIntensity = .42;
     if (m.name === 'drop') { m.envMapIntensity = 1.6; m.depthWrite = false; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>', 'float rim = 1. - abs(dot(normal, normalize(vViewPosition))); diffuseColor.a = mix(.10, .80, rim * rim);\n#include <output_fragment>'); }; }
     if (m.name === 'dropcore') halo(o, S, parts);
+    if (LIFT[m.name]) { m.emissiveMap = m.map; m.emissive.setRGB(...LIFT[m.name]); }
+    if (/^pool(water|film)$/.test(m.name)) { m.normalMap = ripples(); m.normalScale.set(.22, .22); m.envMapIntensity = .9; m.depthWrite = false; }
+    if (/^(fall|spill|foam)$/.test(m.name)) { m.depthWrite = false; m.envMapIntensity = .8; }
     if (m.name === 'glow') { m.polygonOffset = true; m.polygonOffsetFactor = -2; }
-    o.renderOrder = m.name === 'glow' ? 1 : m.name === 'drop' ? 2 : m.name === 'railglass' ? 3 : m.name === 'glass' ? 4 : 0;
+    o.renderOrder = /^(glow|poolwater|poolfilm)$/.test(m.name) ? 1 : /^(drop|fall|spill|foam)$/.test(m.name) ? 2 : m.name === 'railglass' ? 3 : m.name === 'glass' ? 4 : 0;
   });
   lift(S, parts, 0); (parts.railcable || []).forEach(o => o.visible = false); for (const k in parts) if (/^o_.*_b$/.test(k)) parts[k].forEach(o => o.visible = false); paintWall(parts, 'wall2', 'cel');
   return parts;
@@ -137,7 +155,7 @@ function plant(root, parts, inst) {
       root.add(m); (parts['p_' + tag] = parts['p_' + tag] || []).push(m); } }
   for (const k of ['pcrown', 'ptrunk', 'shrub', 'shrub2']) (parts[k] || []).forEach(o => o.visible = false);
 }
-const WALLS = { wall2: { cel: ['#98b3d0', '#7089a6'], pic: ['#7d97a9', '#566d7d'] }, wall3: { wish: ['#d8dde6'], brea: ['#c7d1e1'] }, rain: { a: ['#d9bd85'], b: ['#d5d4d0'] } };      // accent walls: bedroom 2 (SW 6808 Celestial, or the photo's blue) and bedroom 3 (SW 6813 or SW 6814)
+const WALLS = { wall2: { cel: ['#98b3d0', '#7089a6'], pic: ['#7d97a9', '#566d7d'] }, wall3: { white: ['#f7f6f2'], wish: ['#d8dde6'], brea: ['#c7d1e1'] }, rain: { a: ['#d9bd85'], b: ['#d5d4d0'] } };      // accent walls: bedroom 2 (SW 6808 Celestial, or the photo's blue) and bedroom 3 (SW 6813 or SW 6814)
 const WMAT = { wall2: ['accent', 'accentdk'], wall3: ['n_wall3'], rain: ['gold'] };
 function paintWall(parts, w, k) { [...(parts.furn || []), ...(parts.stairin || []), ...(parts.o_rcnt_a || [])].forEach(o => { const i = WMAT[w].indexOf(o.material.name); if (i >= 0) o.material.color.set(WALLS[w][k][i]).convertSRGBToLinear(); }); }
 // Room names, first match wins: name, floor height range (ft above sea level), east and south extents

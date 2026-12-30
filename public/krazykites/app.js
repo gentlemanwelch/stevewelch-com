@@ -1,23 +1,26 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4262815;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4783003;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
-  out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', ocean: 'Ocean side', above: 'Above' }],
+  out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', above: 'Above' }],
   area:  ['Neighbors', { over: 'From above', row: 'From the street', gap: 'Between the houses', beach: 'From the dunes', walkway: 'Beach walkway', aerial: 'Straight down' }],
   floors:['Floor by floor', { floor3: 'Third floor', floor2: 'Second floor', floor1: 'First floor' }],
   in:    ['Step inside', {
-    'First floor': { entry: 'Entry', entry2: 'Entry, blank wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
+    'First floor': { entry: 'Entry', entry2: 'Entry, long wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
+    'Pool': { pool2: 'Fountain wall', pool4: 'Shelf between the posts', pool3: 'Spa' },
     'Second floor': { stair: 'Stair hall', bed1: 'Bedroom 1', bath1: 'Bath 1', laundry: 'Laundry', bed2: 'Bedroom 2', bath2: 'Bath 2', bed3: 'Bedroom 3', bath3: 'Bath 3', porch: 'Ocean porch' },
-    'Third floor': { kitchen: 'Kitchen', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', office: 'Office' },
+    'Third floor': { kitchen: 'Kitchen', kit2: 'Kitchen, range', kit3: 'Kitchen, refrigerator', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', powder: 'Powder room', office: 'Office' },
     'Chandelier': { rain1: 'From the entry, looking up', rain2: 'From the second floor', rain3: 'From the third floor, looking down' },
     'Looking out': { w_st2: 'Stair hall, second floor', w_st3: 'Stair hall, third floor', w_liv: 'Living room, south', w_por2: 'Second floor porch, south', w_por3: 'Third floor porch, south', w_bed1: 'Bedroom 1, north', w_bed2: 'Bedroom 2, north', w_kit: 'Kitchen, north', w_bed4: 'Bedroom 4, north', w_sea: 'Third floor porch, ocean' } }],
 };
 // The designer's either/or choices, shown in the room they belong to
 const PICKS = {
+  ptile: ['Pool tile', { a: 'As drawn (discontinued)', b: 'Melody Cobalt' }, /^(Covered pool porch|Pool deck)$/], elap: ['Entry wall', { a: 'White shiplap', b: 'Plain' }, /^Entry$/],
+  ecab: ['Upper cabinets beside the ocean windows', { a: 'None, as on the plan', b: 'Both sides' }, /^(Kitchen|Dining)$/],
   stool: ['Island stools', { a: 'A: rope back', b: 'C: cane back' }, /^(Kitchen|Dining)$/], cof: ['Coffee table', { a: 'A: block', b: 'B: open shelf' }, /^Living room$/], cons: ['TV console', { a: 'A: blue', b: 'B: burl wood' }, /^Living room$/],
   pdin: ['Porch table', { a: 'A: round, 8 chairs', b: 'B: long, with bench' }, /^Third floor porch$/], plng: ['Porch seating', { a: 'Sofa set', b: 'Sectional' }, /^Third floor porch$/], bed1: ['On the bath wall', { a: 'Dresser', b: 'Desk' }, /^Bedroom 1$/],
   rcnt: ['Chandelier', { a: '60 lights', b: '48 lights' }, /^(Entry|Stairs|Second floor hall|Third floor hall)$/], rain: ['Finish', { a: 'Gold', b: 'Nickel' }, /^(Entry|Stairs|Second floor hall|Third floor hall)$/],
-  wall2: ['Wall color', { cel: 'Celestial', pic: 'As in the photo' }, /^Bedroom 2$/], wall3: ['Wall color', { wish: 'Wishful Blue', brea: 'Breathtaking' }, /^Bedroom 3$/],
+  wall2: ['Wall color', { cel: 'Celestial', pic: 'As in the photo' }, /^Bedroom 2$/], wall3: ['Shiplap color', { white: 'White', wish: 'Wishful Blue', brea: 'Breathtaking' }, /^Bedroom 3$/],
 };
 const chosen = Object.fromEntries(Object.entries(PICKS).map(([k, p]) => [k, Object.keys(p[1])[0]]));
 const QS = typeof ASKS === 'undefined' ? [] : ASKS;
