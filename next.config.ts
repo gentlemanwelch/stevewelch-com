@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
       { source: "/writings", destination: "/writings-media/", permanent: true },
       { source: "/press", destination: "/press-kit/", permanent: true },
       { source: "/foundation", destination: "/welch-family-foundation/", permanent: true },
+      // The beach house is spelled with a K. People who hear the name will type
+      // it both ways. Temporary, so either could become the real address later.
+      { source: "/crazy-kites", destination: "/krazykites/", permanent: false },
+      { source: "/krazy-kites", destination: "/krazykites/", permanent: false },
     ];
   },
 
