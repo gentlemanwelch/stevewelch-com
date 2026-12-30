@@ -1,14 +1,15 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 3803965;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4048736;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
   out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', ocean: 'Ocean side', above: 'Above' }],
-  area:  ['The beach', { over: 'From above', row: 'From the street', beach: 'From the dunes', walkway: 'Beach walkway', aerial: 'Straight down' }],
+  area:  ['Neighbors', { over: 'From above', row: 'From the street', gap: 'Between the houses', beach: 'From the dunes', walkway: 'Beach walkway', aerial: 'Straight down' }],
   floors:['Floor by floor', { floor3: 'Third floor', floor2: 'Second floor', floor1: 'First floor' }],
   in:    ['Step inside', {
     'First floor': { entry: 'Entry', entry2: 'Entry, blank wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
     'Second floor': { stair: 'Stair hall', bed1: 'Bedroom 1', bath1: 'Bath 1', laundry: 'Laundry', bed2: 'Bedroom 2', bath2: 'Bath 2', bed3: 'Bedroom 3', bath3: 'Bath 3', porch: 'Ocean porch' },
-    'Third floor': { kitchen: 'Kitchen', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', office: 'Office' } }],
+    'Third floor': { kitchen: 'Kitchen', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', office: 'Office' },
+    'Looking out': { w_st2: 'Stair hall, second floor', w_st3: 'Stair hall, third floor', w_liv: 'Living room, south', w_por2: 'Second floor porch, south', w_por3: 'Third floor porch, south', w_bed1: 'Bedroom 1, north', w_bed2: 'Bedroom 2, north', w_kit: 'Kitchen, north', w_bed4: 'Bedroom 4, north', w_sea: 'Third floor porch, ocean' } }],
 };
 // The designer's either/or choices, shown in the room they belong to
 const PICKS = {
@@ -44,7 +45,7 @@ if (S) {
   const go = (v, jump) => {
     const q = tab === 'ask' ? QS[v.slice(1) - 1] : null, was = inside, wasCut = cut; cur = v; press(v);
     const [p, t, wide] = q ? [q.p, q.t, q.f] : tab === 'in' ? ROOMS[v] : VIEWS[v]; inside = q ? !!q.in : tab === 'in'; block = inside || !HOOD ? '' : p[0] > -12 && p[0] < 80 && p[2] > 60 ? 's' : p[0] > -25 && p[0] < 70 && p[2] < -38 ? 'n' : ''; cut = tab === 'floors' ? +v.slice(5) : 0;
-    S.setSun(v === 'pool' || v === 'ocean' || v === 'porch' || v === 'porch3' || v === 'poolp' || v === 'beach' || v === 'walkway'); S.r.toneMappingExposure = inside ? 1.2 : 1; ctl.enabled = !inside; fly = null; lens = wide || 60;
+    S.setSun(v === 'pool' || v === 'ocean' || v === 'porch' || v === 'porch3' || v === 'poolp' || v === 'w_sea' || v === 'beach' || v === 'walkway'); S.r.toneMappingExposure = inside ? 1.2 : 1; ctl.enabled = !inside; fly = null; lens = wide || 60;
     if (inside) { S.cam.position.copy(V(p)); face(V(t).sub(V(p))); aim(); }
     else if (jump || calm || was || cut !== wasCut) { S.cam.position.copy(V(p)); ctl.target.copy(V(t)); ctl.update(); }
     else fly = { a: S.cam.position.clone(), b: V(p), c: ctl.target.clone(), d: V(t), t: performance.now(), ms: 900 };
@@ -134,7 +135,7 @@ if (S) {
     const s = new THREE.Spherical().setFromVector3(S.cam.position.clone().sub(ctl.target)); s.theta += d[0]; s.phi = Math.max(.1, Math.min(1.54, s.phi + d[1])); S.cam.position.setFromSpherical(s).add(ctl.target); ctl.update(); ask(); });
   new ResizeObserver(size).observe(stage);
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
-  $('views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { go(b.dataset.v); if (e.detail && tab === 'in') canvas.focus({ preventScroll: true }); } });
+  $('views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { go(b.dataset.v); if (e.detail && tab === 'in') { canvas.focus({ preventScroll: true }); if (innerWidth < 700) stage.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } } });
   $('opts').addEventListener('change', e => { const k = e.target.dataset.t; if (k) { on[k] = e.target.checked; show(); } });
   $('opts').addEventListener('click', e => { const b = e.target.closest('[data-rail]'); if (b) { rail.v = b.dataset.rail; document.querySelectorAll('[data-rail]').forEach(o => o.setAttribute('aria-pressed', o === b)); show(); } });
   $('picks').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const k = b.dataset.p; chosen[k] = b.dataset.o; $('picks').querySelectorAll(`[data-p=${k}]`).forEach(o => o.setAttribute('aria-pressed', o === b)); if (WALLS[k]) { paintWall(parts, k, chosen[k]); ask(); } else show(); });

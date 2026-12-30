@@ -43,6 +43,17 @@ const ROOMS = {
   dining:  [[28.2, 35.1, 19.7], [38.4, 32.0, 13.6], 68],
   living:  [[28.4, 35.1, 21.2], [38.8, 32.6, 32.6], 68],
   porch3:  [[58.8, 35.1, 28.6], [52.0, 32.0, 14.0], 70],
+  // looking out: standing at a window or rail, facing the house next door or the Gulf
+  w_st2:   [[18.0, 22.3, 26.1], [17.4, 21.6, 66], 72],
+  w_st3:   [[18.0, 35.1, 26.1], [17.4, 29.5, 66], 72],
+  w_liv:   [[40.4, 35.1, 34.1], [41.4, 30.5, 70], 78],
+  w_por2:  [[55.6, 22.3, 34.6], [54.4, 20.5, 75], 74],
+  w_por3:  [[55.8, 35.1, 34.1], [55.2, 27.5, 75], 74],
+  w_bed1:  [[2.9, 22.3, 3.4], [4.6, 20.5, -43], 74],
+  w_bed2:  [[45.9, 22.3, 3.2], [44.5, 20.5, -43], 76],
+  w_kit:   [[41.0, 35.1, 3.9], [38.5, 32.5, -43], 72],
+  w_bed4:  [[12.4, 35.1, 3.6], [12.4, 31.0, -43], 74],
+  w_sea:   [[58.6, 35.1, 26.0], [200, 29, 30], 80],
 };
 const CUT = { 1: 10.5, 2: 23.3333, 3: 36.1667 };      // lift-off height for each story: 6'-6" above its floor
 const INDOOR = /^([tfn]_\w+|poly|teaktop|paint|itrim|ceil|oak|tread|steelblk|steel|cab|cabblue|cablaun|linen|fabric|blue|wood2|quartz|white|shadow|black|tile|tile2|epoxy|rug|shade|art|mirror|cable|drop|seam|nickel|accentdk|accent|uphol|throw|stripe|sea|rugblue|rugtan)$/;

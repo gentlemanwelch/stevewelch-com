@@ -152,8 +152,9 @@ the sitemap, and `noindex` by header (`next.config.ts`).
   analytics and shares no code or styles with the site.
 - **Generated elsewhere; do not edit by hand.** The files are exported from the
   model's own source, and a new version replaces the whole folder.
-- **This copy leaves out the neighbors' houses and the builder's open
-  questions**, because this repository and the page are both public. Keep it so.
+- **The neighbors' houses are in it** (Steve, 2026-12-30), as simplified
+  outsides, so the views from the windows are true. **The builder's open
+  questions are not**: this repository and the page are both public.
 
 ## The CRM record
 
