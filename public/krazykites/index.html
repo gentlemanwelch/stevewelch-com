@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Krazy Kites, South Padre Island | 3D model</title>
+<meta name="description" content="Interactive 3D model of the Krazy Kites beach house, inside and out: a white and pale blue three-story coastal home. Turn the outside, lift off each floor, or step into the entry, stair hall, kitchen, living room and bedrooms. Floating oak stair with glass or cable rail behind the south window wall.">
+<link rel="canonical" href="https://www.stevewelch.com/krazykites/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.stevewelch.com/krazykites/">
+<meta property="og:title" content="Krazy Kites, South Padre Island">
+<meta property="og:description" content="Walk through the Krazy Kites beach house on South Padre Island in 3D: every floor, the porches, the pool and the dunes.">
+<meta property="og:image" content="https://www.stevewelch.com/krazykites/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#16211f);--ink:light-dark(#1b2b31,#e9eeea);--soft:light-dark(#4c5f66,#a9babb);--blue:light-dark(#b6c3c4,#2c4146);--line:light-dark(#d5dcda,#34474b);--btn:light-dark(#1b2b31,#e9eeea);--btnink:light-dark(#fff,#16211f);--pin:#b9481a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
+#stage{position:relative;height:min(64vh,760px);min-height:340px;background:#c9dbe2;overflow:hidden}
+canvas{display:block;width:100%;height:100%;outline-offset:-3px;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:#1b2b31;font-weight:500;text-align:center;padding:16px}
+#load i{display:block;width:220px;height:6px;border-radius:3px;background:#ffffffa0;overflow:hidden}#load b{display:block;height:100%;width:0;background:#1b2b31}
+#where{position:absolute;left:16px;top:14px;background:#fbfbf8f0;color:#1b2b31;padding:5px 14px;border-radius:4px;font-weight:600;font-size:17px;pointer-events:none}
+#pad{position:absolute;left:16px;bottom:16px;width:124px;height:124px;border-radius:50%;background:#1b2b3199;border:2px solid #ffffffb0;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#pad i{position:absolute;width:0;height:0;border:8px solid transparent}#pad i:nth-child(1){left:52px;top:4px;border-bottom:11px solid #fff;border-top:0}#pad i:nth-child(2){left:52px;bottom:4px;border-top:11px solid #fff;border-bottom:0}#pad i:nth-child(3){left:4px;top:52px;border-right:11px solid #fff;border-left:0}#pad i:nth-child(4){right:4px;top:52px;border-left:11px solid #fff;border-right:0}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0006}
+#tip.top{bottom:auto;top:56px}
+#tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#1b2b31e6;color:#fff;padding:7px 14px;border-radius:4px;font-weight:500;font-size:16px;line-height:1.35;text-align:center;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:34px;height:34px;min-height:0;margin:-17px 0 0 -17px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--pin);color:#fff;font-weight:600;line-height:1}
+.pin[aria-pressed=true]{background:#1b2b31;color:#fff}
+.wrap{padding-inline:max(5vw,16px)}.in{max-width:1240px;margin:auto}
+#bar,#under{background:var(--blue);padding-block:12px}.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.tabs{margin-bottom:12px}
+button{font:500 16px Jost,Futura,sans-serif;min-height:44px;padding:0 17px;border-radius:4px;border:1px solid transparent;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--btn);color:var(--btnink)}button:focus-visible,canvas:focus-visible{outline:3px solid #d8703f}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;max-width:900px}.tabs button{min-height:52px;font-size:18px;font-weight:600;padding:0 10px;background:transparent;border:2px solid var(--ink)}.tabs button[aria-selected=true]{background:var(--btn);color:var(--btnink)}
+#pick{font-weight:600}#views{flex:1}
+@media(max-width:640px){.tabs{grid-template-columns:1fr 1fr}#views{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 8px;margin:-3px}#views button{flex:none}#stage{height:56vh}}
+.sp{flex:1}label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;cursor:pointer;padding-right:8px}input{width:20px;height:20px;accent-color:#1b2b31}
+.seg{display:flex;align-items:center;gap:10px;font-weight:500}.seg div{display:flex}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}
+#ask{margin:0 0 4px;padding:14px 18px;background:var(--bg);border-radius:4px;max-width:78ch}#ask b{display:block;font-weight:600;font-size:19px}#ask p{margin:4px 0 0}
+main{padding-block:34px 56px}h1{font:600 clamp(32px,4.4vw,48px)/1.05 Jost,Futura,sans-serif;margin:0 0 8px}h2{font:600 21px/1.25 Jost,Futura,sans-serif;margin:0 0 8px}
+.lead{margin:0 0 30px;color:var(--soft);max-width:66ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:30px 44px}ul{margin:0;padding:0;list-style:none}li{padding:9px 0;border-top:1px solid var(--line)}li b{font-weight:600}
+#views.floors{display:block}.fl{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;margin-bottom:8px}.fl:last-child{margin-bottom:0}.fl span{font-weight:600}#picks:empty{display:none}#picks{gap:10px 26px}#picks .seg button{padding:0 14px}
+@media(max-width:640px){#views.floors{overflow:visible}.fl{grid-template-columns:1fr;gap:3px;margin-bottom:6px}.fl .row{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin:-3px}#picks .seg{flex-wrap:wrap;gap:4px 10px}}
+canvas:focus-visible{outline:2px solid #ffffffc0;outline-offset:-2px}</style></head><body>
+<div id="bar" class="wrap"><div class="in">
+<div class="tabs" id="tabs" role="tablist" aria-label="Ways to look at the house"></div>
+<div class="row"><span id="pick"></span><div class="row" id="views"></div></div></div></div>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="3D model of the house. Drag to turn, scroll or pinch to zoom, arrow keys to turn. In a floor view, tap a room to step into it. Inside, use the arrow keys to walk and drag to look around."></canvas><div id="pins"></div><div id="where" hidden aria-live="polite"></div><div id="pad" hidden role="img" aria-label="Walk pad. Push up to walk, down to back up, left or right to turn. The arrow keys do the same."><i></i><i></i><i></i><i></i><div id="knob"></div></div><div id="tip" hidden></div><div id="load"><span id="msg">Loading the house</span><i><b id="pct"></b></i></div></div>
+<div id="under" class="wrap"><div class="in"><div id="ask" hidden aria-live="polite"></div>
+<div class="row" id="opts"><label id="l-near" hidden><input type="checkbox" data-t="near" checked>Neighbors</label><label id="l-fence"><input type="checkbox" data-t="fence" checked>Front wall</label><label id="l-plants"><input type="checkbox" data-t="plants" checked>Planting</label>
+<div class="seg" id="seg"><span id="rl">Stair rail</span><div role="group" aria-labelledby="rl"><button data-rail="glass" aria-pressed="true">Glass</button><button data-rail="cable" aria-pressed="false">Cable</button></div></div>
+<div class="row" id="picks"></div></div></div></div>
+<main class="wrap"><div class="in"><h1>Krazy Kites</h1>
+<p class="lead">Use the buttons at the top: see the outside, look at the street, dunes and beach, take the upper floors away to look down into one floor, or step into a room and walk through the house. Doors open as you reach them and the stairs carry you up. Built to the dimensions in the stamped December 2, 2025 architectural set. It is a picture of the design, so take build dimensions from the drawings.</p>
+<div class="cols">
+<section><h2>Floating stair</h2><ul><li>One black steel beam down the middle, thick white oak treads, warm light under each tread</li><li>21 risers per story: 3 up, turn, 12 along the south windows, turn, 6 up</li><li>Glass panels with an oak cap, or steel cable. Use the switch to compare</li><li>Post under the east landing on the first story, as the stair maker marked it</li></ul></section>
+<section><h2>Taken from the drawings</h2><ul><li>Walls, floors, ceilings, roof pitches, porches and rails</li><li>Every exterior door, window and shutter, now with clear glass</li><li>Interior walls, door swings, kitchen, baths, closets, elevator and built-ins, except the entry lockers, which the owner removed</li><li>Front wall, driveway, walk, pool and spot grades</li></ul></section>
+<section><h2>Around the house</h2><ul><li>Street, dunes, footpaths and beach, laid out from the owner’s drone photos and matched to the site plan</li><li><b>Estimated:</b> the height of the dunes</li></ul></section>
+<section><h2>From the designer</h2><ul><li>Tile, grout pattern and counters in every bath and the laundry, and the kitchen backsplash, from the tile card of November 3, 2026</li><li>Furniture, rugs and fabrics from the boards of November 4, 2026, simplified to their main shapes</li><li>Where the boards give two options, a switch under the picture shows both</li><li>Porch furniture in white, set out against the stamped door openings</li></ul></section>
+<section><h2>Filled in for now</h2><ul><li><b>Furniture sizes:</b> the maker’s size for most outdoor pieces, the Bedroom 1 desk, the Bedroom 3 bed and console, and the first-floor coffee table and TV console. The rest are estimates</li><li><b>Wall art:</b> simple stand-ins in similar colors</li><li><b>Table tennis:</b> a full-size 9 by 5 ft table, to test the space</li><li><b>Kitchen counter:</b> plain white until it is chosen</li><li><b>Cabinet styles, raindrop lights, lanterns:</b> simplified</li><li><b>Vaulted ceiling:</b> follows the roof slope from 14 ft 6 in. The plans say to check it against the trusses</li><li><b>Spiral stair guard, walk gate, garage doors, rear stair, boulders:</b> simplified</li></ul></section>
+</div></div></main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script>window.PUBLIC = 1;</script>
+<script src="scene.js"></script>
+<script src="app.js"></script></body></html>

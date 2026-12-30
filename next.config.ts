@@ -50,6 +50,17 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  /**
+   * /krazykites/ is the 3D model of Steve's beach house: plain files in
+   * public/krazykites/, not a Next.js page. Next serves files from public/ but
+   * not a folder's index.html, so this maps the folder's address to it.
+   */
+  async rewrites() {
+    return [
+      { source: "/krazykites", destination: "/krazykites/index.html" },
+    ];
+  },
+
   async headers() {
     return [
       {
@@ -73,6 +84,15 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
           { key: "Cache-Control", value: "no-store" },
         ],
+      },
+      /*
+       * The beach house model is for people Steve sends the link to. Kept out
+       * of search so it never sits beside the speaking pages in results for
+       * his name. Remove this entry to let it be indexed.
+       */
+      {
+        source: "/krazykites/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
     ];
   },

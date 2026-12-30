@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The beach house model is self-contained; its scripts are not a source of class names. */
+@source not "../public/krazykites";
+
 /*
  * ============================================================================
  *  BUILT FOR CHANGE — the design system.

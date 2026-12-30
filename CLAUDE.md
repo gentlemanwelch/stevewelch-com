@@ -141,6 +141,20 @@ produced it. **Do not remove that capture** — without it, campaign performance
 gets measured in form fills, which is the wrong unit when one booking pays for a
 year of spend.
 
+## The beach house model (`/krazykites/`)
+
+A 3D walk-through of Steve's South Padre Island house, added at his request
+2026-12-29. It has nothing to do with speaking: not in the navigation, not in
+the sitemap, and `noindex` by header (`next.config.ts`).
+
+- **Plain files in `public/krazykites/`**, not a Next.js page. A rewrite in
+  `next.config.ts` maps the folder's address to its `index.html`. It loads no
+  analytics and shares no code or styles with the site.
+- **Generated elsewhere; do not edit by hand.** The files are exported from the
+  model's own source, and a new version replaces the whole folder.
+- **This copy leaves out the neighbors' houses and the builder's open
+  questions**, because this repository and the page are both public. Keep it so.
+
 ## The CRM record
 
 Every booking inquiry is saved to a Supabase database as well as emailed

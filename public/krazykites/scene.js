@@ -1,0 +1,128 @@
+// Scene set-up shared by the page.  1 model unit = 1 metre; origin is the north-west corner of the garage at slab level.
+const FT = .3048;
+const VIEWS = {                       // camera position and target, in feet: east, up, south (from the garage slab)
+  front:  [[-110, 12, 16], [6, 24.5, 17.5]],
+  street: [[-98, 13, 80], [9, 24.5, 18]],
+  entry:  [[-37, 7, 36], [4, 11, 25]],
+  pool:   [[116, 42, -54], [34, 20, 13]],
+  ocean:  [[158, 26, 40], [36, 23, 17]],
+  above:  [[-66, 122, 84], [20, 12, 14]],
+  south:  [[4, 23, 134], [20, 25.5, 36]],
+  over:   [[-262, 190, 150], [34, 4, 6]],
+  row:    [[-215, 34, 22], [10, 20, 12]],
+  beach:  [[300, 24, 26], [40, 20, 10]],
+  gap:    [[-46, 24, 56], [30, 20, 47]],
+  walkway:[[104, 17, 47], [40, 17, 46]],
+  aerial: [[70, 420, 30], [69.9, 0, 16]],
+  floor3: [[22, 101, 74], [27, 30, 19]],
+  floor2: [[22, 90, 76], [27, 17, 19]],
+  floor1: [[24, 78, 78], [29, 4, 19]],
+};
+// Standing inside: eye position and look-at point, in feet.  Eye height is 5'-5" above the finished floor.
+const ROOMS = {
+  entry:   [[11.2, 9.4, 25.2], [22, 13.2, 36]],
+  entry2:  [[23.4, 9.4, 29.6], [14.2, 8.1, 21.6], 66],
+  bunkliv: [[41.6, 9.4, 25.4], [31.2, 6.2, 33.6], 68],
+  play:    [[51.9, 9.7, 24.5], [50.5, 7.6, 34], 74],
+  play2:   [[51.0, 9.6, 31.6], [55.0, 7.9, 23.2], 62],
+  bunkbath:[[44.8, 9.4, 20.2], [56, 6.2, 19.0], 74],
+  poolp:   [[33.2, 8.2, 13.2], [51, 4.6, 5.2], 64],
+  stair:   [[24, 22.3, 24.6], [13, 20.6, 34]],
+  bed1:    [[2.2, 22.3, 16.4], [8.4, 19.2, 2.5], 66],
+  bath1:   [[20.6, 22.3, 5.2], [17.6, 18.0, 9.8], 80],
+  laundry: [[17.4, 22.3, 21.4], [16.6, 18.8, 11], 66],
+  bed2:    [[57.4, 22.3, 15.2], [44.8, 20.3, 5.4], 66],
+  bath2:   [[39.2, 22.3, 12.2], [34.0, 19.8, 1.6], 76],
+  bed3:    [[44.4, 22.3, 28.2], [37.2, 19.6, 18], 68],
+  bath3:   [[36.6, 22.3, 31.6], [44.8, 20.2, 33.4], 74],
+  porch:   [[57.6, 22.3, 20.4], [49.6, 23.2, 31.6], 64],
+  bed4:    [[13.7, 35.1, 11.2], [5.2, 32.0, 3.4], 72],
+  bath4:   [[18.3, 35.1, 7.3], [17.4, 31.2, 1.2], 80],
+  office:  [[10.0, 35.1, 13.6], [3.4, 32.0, 20.4], 70],
+  kitchen: [[43.6, 35.1, 19.4], [33.6, 33.4, 3]],
+  dining:  [[28.2, 35.1, 19.7], [38.4, 32.0, 13.6], 68],
+  living:  [[28.4, 35.1, 21.2], [38.8, 32.6, 32.6], 68],
+  porch3:  [[58.8, 35.1, 28.6], [52.0, 32.0, 14.0], 70],
+};
+const CUT = { 1: 10.5, 2: 23.3333, 3: 36.1667 };      // lift-off height for each story: 6'-6" above its floor
+const INDOOR = /^([tfn]_\w+|poly|teaktop|paint|itrim|ceil|oak|tread|steelblk|steel|cab|cabblue|cablaun|linen|fabric|blue|wood2|quartz|white|shadow|black|tile|tile2|epoxy|rug|shade|art|mirror|cable|drop|seam|nickel|accentdk|accent|uphol|throw|stripe|sea|rugblue|rugtan)$/;
+const HOUSE = /^(house|roof|stairin|railglass|railcable|furn|porchf|stair|dr\d+|o_\w+)$/, WILD = /^(area|far|yard|hoodS|hoodN|pcrown|ptrunk|shrub)$/;
+function makeScene(canvas) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.localClippingEnabled = true;
+  r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.LinearToneMapping; r.toneMappingExposure = 1;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .5, 4600);
+  // sky: a painted gradient, also used for reflections in the glass and pool
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512);
+  [[0, '#6ba3cb'], [.3, '#a5c9de'], [.485, '#e6edec'], [.5, '#ebece4'], [.52, '#cfc3a6'], [1, '#a5977a']].forEach(s => g.addColorStop(...s)); x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
+  const sky = new THREE.CanvasTexture(c); sky.mapping = THREE.EquirectangularReflectionMapping; sky.encoding = THREE.sRGBEncoding;
+  const cb = document.createElement('canvas'); cb.width = 64; cb.height = 1024; const xb = cb.getContext('2d'), gb = xb.createLinearGradient(0, 0, 0, 1024);
+  [[0, '#5f9aca'], [.3, '#93bfdc'], [.46, '#d3e4ea'], [.499, '#e4eceb'], [.503, '#dde8e8'], [1, '#c9d9d8']].forEach(s => gb.addColorStop(...s)); xb.fillStyle = gb; xb.fillRect(0, 0, 64, 1024);
+  const back = new THREE.CanvasTexture(cb); back.mapping = THREE.EquirectangularReflectionMapping; back.encoding = THREE.sRGBEncoding;
+  scene.background = back; scene.fog = new THREE.Fog('#dfe9e9', 700, 5200); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromEquirectangular(sky).texture;
+  // indoor light: soft white from above, brighter toward the south and east glass, warm bounce off the floors
+  const c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512; const y = c2.getContext('2d'), h = y.createLinearGradient(0, 0, 0, 512);
+  [[0, '#fbfaf6'], [.42, '#efede7'], [.58, '#dcd8ce'], [1, '#c3b8a4']].forEach(s => h.addColorStop(...s)); y.fillStyle = h; y.fillRect(0, 0, 1024, 512);
+  for (const [u, k, a] of [[512, 230, .55], [768, 230, .8], [1024 * .06, 150, .25]]) { const q = y.createRadialGradient(u, 235, 10, u, 235, k); q.addColorStop(0, `rgba(255,255,252,${a})`); q.addColorStop(1, 'rgba(255,255,252,0)'); y.fillStyle = q; y.fillRect(0, 0, 1024, 512); }
+  for (const u of [250, 1010]) { const q = y.createRadialGradient(u, 250, 10, u, 250, 210); q.addColorStop(0, 'rgba(120,116,108,.38)'); q.addColorStop(1, 'rgba(120,116,108,0)'); y.fillStyle = q; y.fillRect(0, 0, 1024, 512); }
+  const roomT = new THREE.CanvasTexture(c2); roomT.mapping = THREE.EquirectangularReflectionMapping; roomT.encoding = THREE.sRGBEncoding; const room = pm.fromEquirectangular(roomT).texture;
+  const sun = new THREE.DirectionalLight('#fff8ee', .84);  sun.target.position.set(8, 2, 6); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); const s = sun.shadow.camera; s.left = -46; s.right = 46; s.top = 46; s.bottom = -46; s.near = 1; s.far = 170; sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
+  scene.add(sun, sun.target, new THREE.HemisphereLight('#dfeaf2', '#b9ae98', .2));
+  // open Gulf beyond the surf photo, at sea level (8.75 ft below the garage slab)
+  const deep = new THREE.MeshStandardMaterial({ color: '#6fb6b8', roughness: 1, metalness: 0, envMapIntensity: .3 });
+  for (const [x0, x1, z0, z1] of [[1418, 14000, -14000, 14000], [590, 1418, 1500, 14000], [590, 1418, -14000, -1500]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry((x1 - x0) * FT, (z1 - z0) * FT), deep); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2 * FT, -8.8 * FT, (z0 + z1) / 2 * FT); scene.add(m); }
+  const setSun = am => sun.position.set(...(am ? [69, 52, -36] : [-49, 57, 38])); setSun(false);
+  const blade = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
+  return { r, scene, cam, sun, setSun, blade, room };
+}
+function lift(S, parts, n) {           // n = story to look down on, 0 = whole house
+  S.blade.constant = n ? CUT[n] * FT : 1e4;
+  for (const k of [1, 2, 3]) (parts['cap' + k] || []).forEach(o => o.visible = k === n);
+}
+function dress(root, S) {
+  const parts = {}, twin = {};
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const n = o.name.split('__')[0]; (parts[n] = parts[n] || []).push(o);
+    if (HOUSE.test(n)) { const k = o.material.name; if (!twin[k]) { twin[k] = o.material.clone(); twin[k].name = k; twin[k].clippingPlanes = [S.blade]; twin[k].clipShadows = true; } o.material = twin[k]; }
+    const m = o.material, clear = /^(glass|railglass|glassedge|glow|drop)$/.test(m.name);
+    o.castShadow = n !== 'far' && !clear && !/water|street|paver|bed|dune|surf|farland|grass|pavers|concrete$|led|cable|^cap/.test(m.name) && !/^cap/.test(n); o.receiveShadow = !clear;
+    m.envMapIntensity = /^(glass|railglass)$/.test(m.name) ? 3.2 : /mirror|steel$|water/.test(m.name) ? 1.05 : .5; if (m.map) m.map.anisotropy = S.r.capabilities.getMaxAnisotropy();
+    if (INDOOR.test(m.name)) { m.envMap = S.room; m.envMapIntensity = /mirror|steel$|cable/.test(m.name) ? .9 : /steelblk|black/.test(m.name) ? .75 : .6; }
+    if (/^(dune|surf)$/.test(m.name)) m.envMapIntensity = .42;
+    if (m.name === 'glow') { m.polygonOffset = true; m.polygonOffsetFactor = -2; }
+    o.renderOrder = m.name === 'glow' ? 1 : m.name === 'drop' ? 2 : m.name === 'railglass' ? 3 : m.name === 'glass' ? 4 : 0;
+  });
+  lift(S, parts, 0); (parts.railcable || []).forEach(o => o.visible = false); for (const k in parts) if (/^o_.*_b$/.test(k)) parts[k].forEach(o => o.visible = false); paintWall(parts, 'wall2', 'cel');
+  return parts;
+}
+
+// Palms and shrubs: one small mesh each, drawn many times where the drone photos show them.  Rows: kind, group, x, s, z, height, radius, turn, tone
+const TONES = [['#a9a94e', '#8f9a47', '#b9b057', '#7f8c45', '#9b9150'], ['#7fae4e', '#6b9a42', '#8dbb58', '#5f8a3c']];
+function plant(root, parts, inst) {
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), K = new THREE.Vector3(), col = new THREE.Color();
+  for (const tag of ['a', 'n', 's']) for (const kind of ['fan', 'shrub']) {
+    const L = inst.filter(i => i[0] === kind && i[1] === tag); if (!L.length) continue;
+    for (const src of kind === 'fan' ? ['pcrown', 'ptrunk'] : [tag === 'a' ? 'shrub' : 'shrub2']) for (const o of parts[src] || []) {
+      const m = new THREE.InstancedMesh(o.geometry, o.material, L.length); m.name = 'p_' + tag; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = src !== 'shrub';
+      L.forEach(([, , x, s, z, h, r, turn, tone], i) => { Q.setFromAxisAngle(UP, turn);
+        if (src === 'pcrown') { P.set(x, z + h - 8.75, s); K.set(r, r, r); } else if (src === 'ptrunk') { P.set(x, z - 8.75, s); K.set(.62, h, .62); } else { P.set(x, z - 8.75, s); K.set(r, h, r * .9); }
+        m.setMatrixAt(i, M4.compose(P.multiplyScalar(FT), Q, K.multiplyScalar(FT))); if (kind === 'shrub') m.setColorAt(i, col.set(TONES[tone || 0][i % TONES[tone || 0].length]).convertSRGBToLinear()); });
+      root.add(m); (parts['p_' + tag] = parts['p_' + tag] || []).push(m); } }
+  for (const k of ['pcrown', 'ptrunk', 'shrub', 'shrub2']) (parts[k] || []).forEach(o => o.visible = false);
+}
+const WALLS = { wall2: { cel: ['#98b3d0', '#7089a6'], pic: ['#7d97a9', '#566d7d'] }, wall3: { wish: ['#d8dde6'], brea: ['#c7d1e1'] } };      // accent walls: bedroom 2 (SW 6808 Celestial, or the photo's blue) and bedroom 3 (SW 6813 or SW 6814)
+const WMAT = { wall2: ['accent', 'accentdk'], wall3: ['n_wall3'] };
+function paintWall(parts, w, k) { (parts.furn || []).forEach(o => { const i = WMAT[w].indexOf(o.material.name); if (i >= 0) o.material.color.set(WALLS[w][k][i]).convertSRGBToLinear(); }); }
+// Room names, first match wins: name, floor height range (ft above sea level), east and south extents
+const PLACES = [
+  ['Garage', 8, 12.6, .3, 31, .3, 21.4], ['Garage steps', 8.6, 13, 25.6, 31.2, 5, 16.3], ['Entry porch', 11.8, 13, .9, 9.2, 22, 36.2], ['Covered pool porch', 11, 13, 31, 61.8, 0, 15.9],
+  ['First floor bath', 12.6, 13, 40.3, 59, 16.4, 23.8], ['Play room', 12.6, 13, 42.7, 59, 20.7, 35.2], ['First floor living room', 12.6, 13, 26.4, 42.7, 16.8, 35.2], ['Entry', 12.6, 13, 9.4, 26.5, 22, 37.2],
+  ['Bedroom 1', 25, 26, .9, 12.4, .9, 21.3], ['Bath 1', 25, 26, 12.4, 21.6, .9, 10.5], ['Laundry', 25, 26, 12.4, 21.3, 10.5, 21.9], ['Bedroom 2 closet', 25, 26, 21.8, 26.8, .9, 11.5], ['Bath 2', 25, 26, 26.8, 42, .9, 13.3], ['Bedroom 2', 25, 26, 42.1, 60.4, .9, 16.4],
+  ['Bedroom 2 hall', 25, 26, 26.3, 45.3, 11.5, 19.6], ['Bedroom 3', 25, 26, 32.9, 45.6, 17.6, 29.9], ['Bath 3', 25, 26, 27, 45.4, 29.9, 35.1], ['Second floor hall', 25, 26, 9.4, 32.9, 17, 37.2], ['Ocean porch', 25, 26, 45.6, 60, 16.4, 36], ['Bedroom 1 balcony', 25, 26, -3.1, .9, -.2, 22.3], ['Front porch, second floor', 25, 26, .9, 9.4, 22, 36],
+  ['Office', 38, 39, .9, 11, 11.4, 21.4], ['Bedroom 4', 38, 39, .9, 15.3, .9, 15.5], ['Bath 4', 38, 39, 15.3, 21.2, .9, 14.2], ['Powder room', 38, 39, 15.3, 21.2, 14.2, 19.7], ['Bedroom 4 closet', 38, 39, 21.2, 24.5, 6.9, 14], ['Pantry', 38, 39, 20.2, 26.8, .9, 6], ['Kitchen', 38, 39, 26.8, 47.4, .9, 12.6], ['Dining', 38, 39, 26.8, 45.4, 12.6, 20.3], ['Living room', 38, 39, 26.8, 45.5, 20.3, 37.4], ['Third floor hall', 38, 39, 9.4, 26.8, 15.5, 37.2],
+  ['Third floor porch', 38, 39, 45.5, 61.8, -.2, 36], ['Bedroom 4 balcony', 38, 39, -3.1, .9, -.2, 22.3], ['Front porch, third floor', 38, 39, .9, 9.4, 22, 36],
+  ['Stairs', 12.8, 38.3, 9.4, 26.8, 26.5, 36], ['Spiral stair', 25.7, 38.3, 46.5, 52.2, 29, 34.7], ['Outside stair', 9, 25.5, 46, 74, 34, 58], ['Pool deck', 10, 13.5, 26, 64, -11, 3], ['Outside', 0, 99, -999, 999, -999, 999],
+];
+const placeAt = (x, s, h) => PLACES.find(p => h >= p[1] && h <= p[2] && x >= p[3] && x <= p[4] && s >= p[5] && s <= p[6])[0];
