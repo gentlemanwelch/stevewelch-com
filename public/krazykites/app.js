@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4951991;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4958887;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
   out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', lawn: 'Lawn', lawntop: 'Lawn from above', above: 'Above' }],
@@ -7,7 +7,7 @@ const TABS = {
   floors:['Floor by floor', { floor3: 'Third floor', floor2: 'Second floor', floor1: 'First floor' }],
   in:    ['Step inside', {
     'First floor': { entry: 'Entry', entry2: 'Entry, long wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
-    'Garage': { garage: 'Garage', loftst: 'Loft gate and stairs', loft: 'Storage loft' },
+    'Garage': { garage: 'Garage', loftst: 'Loft gate and stairs', loft: 'Loft, toward the doors', loftf: 'Loft, toward the stairs' },
     'Pool': { pool2: 'Fountain wall', pool4: 'Shelf between the posts', pool3: 'Spa', lawn1: 'Lawn' },
     'Second floor': { stair: 'Stair hall', bed1: 'Bedroom 1', bath1: 'Bath 1', laundry: 'Laundry', bed2: 'Bedroom 2', bath2: 'Bath 2', bed3: 'Bedroom 3', bath3: 'Bath 3', porch: 'Ocean porch' },
     'Third floor': { kitchen: 'Kitchen', kit2: 'Kitchen, range', kit3: 'Kitchen, refrigerator', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', powder: 'Powder room', office: 'Office' },

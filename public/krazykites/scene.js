@@ -24,8 +24,9 @@ const VIEWS = {                       // camera position and target, in feet: ea
 // Standing inside: eye position and look-at point, in feet.  Eye height is 5'-5" above the finished floor.
 const ROOMS = {
   garage:  [[3.2, 5.6, 2.6], [17.5, 6.6, 17.0], 78],
-  loftst:  [[29.6, 9.6, 14.6], [21.5, 8.2, 14.2], 80],
-  loft:    [[13.7, 13.6, 20.3], [20.3, 10.2, 12.6], 84],
+  loftst:  [[29.6, 9.6, 14.6], [21.5, 8.6, 14.2], 80],
+  loft:    [[18.6, 14.6, 19.6], [6.2, 11.6, 13.6], 84],
+  loftf:   [[6.0, 14.6, 19.6], [19.0, 11.4, 13.4], 84],
   entry:   [[11.2, 9.4, 25.2], [22, 13.2, 36]],
   entry2:  [[23.4, 9.4, 29.6], [14.2, 8.1, 21.6], 66],
   bunkliv: [[41.6, 9.4, 25.4], [31.2, 6.2, 33.6], 68],
@@ -166,7 +167,7 @@ const WMAT = { wall2: ['accent', 'accentdk'], wall3: ['n_wall3'], rain: ['gold']
 function paintWall(parts, w, k) { [...(parts.furn || []), ...(parts.stairin || []), ...(parts.o_rcnt_a || [])].forEach(o => { const i = WMAT[w].indexOf(o.material.name); if (i >= 0) o.material.color.set(WALLS[w][k][i]).convertSRGBToLinear(); }); }
 // Room names, first match wins: name, floor height range (ft above sea level), east and south extents
 const PLACES = [
-  ['Garage', 8, 12.6, .3, 31, .3, 21.4], ['Garage loft', 16.5, 17, 12, 21, 10.8, 21.4], ['Garage loft stairs', 12.9, 16.7, 18.5, 26, 12, 16.6], ['Garage steps', 8.6, 13, 25.6, 31.2, 5, 16.3], ['Entry porch', 11.8, 13, .9, 9.2, 22, 36.2], ['Covered pool porch', 11, 13, 31, 61.8, 0, 15.9],
+  ['Garage', 8, 12.6, .3, 31, .3, 21.4], ['Garage loft', 17.5, 18, 4.6, 21, 10.8, 21.4], ['Garage loft stairs', 12.9, 17.6, 18.5, 26, 12, 16.6], ['Garage steps', 8.6, 13, 25.6, 31.2, 5, 16.3], ['Entry porch', 11.8, 13, .9, 9.2, 22, 36.2], ['Covered pool porch', 11, 13, 31, 61.8, 0, 15.9],
   ['First floor bath', 12.6, 13, 40.3, 59, 16.4, 23.8], ['Play room', 12.6, 13, 42.7, 59, 20.7, 35.2], ['First floor living room', 12.6, 13, 26.4, 42.7, 16.8, 35.2], ['Entry', 12.6, 13, 9.4, 26.5, 22, 37.2],
   ['Bedroom 1', 25, 26, .9, 12.4, .9, 21.3], ['Bath 1', 25, 26, 12.4, 21.6, .9, 10.5], ['Laundry', 25, 26, 12.4, 21.3, 10.5, 21.9], ['Bedroom 2 closet', 25, 26, 21.8, 26.8, .9, 11.5], ['Bath 2', 25, 26, 26.8, 42, .9, 13.3], ['Bedroom 2', 25, 26, 42.1, 60.4, .9, 16.4],
   ['Bedroom 2 hall', 25, 26, 26.3, 45.3, 11.5, 19.6], ['Bedroom 3', 25, 26, 32.9, 45.6, 17.6, 29.9], ['Bath 3', 25, 26, 27, 45.4, 29.9, 35.1], ['Second floor hall', 25, 26, 9.4, 32.9, 17, 37.2], ['Ocean porch', 25, 26, 45.6, 60, 16.4, 36], ['Bedroom 1 balcony', 25, 26, -3.1, .9, -.2, 22.3], ['Front porch, second floor', 25, 26, .9, 9.4, 22, 36],
