@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4931962;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4952524;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
   out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', lawn: 'Lawn', lawntop: 'Lawn from above', above: 'Above' }],
@@ -7,6 +7,7 @@ const TABS = {
   floors:['Floor by floor', { floor3: 'Third floor', floor2: 'Second floor', floor1: 'First floor' }],
   in:    ['Step inside', {
     'First floor': { entry: 'Entry', entry2: 'Entry, long wall', bunkliv: 'Living room', play: 'Play room', play2: 'Play room, north side', bunkbath: 'Bunk bath', poolp: 'Pool porch' },
+    'Garage': { garage: 'Garage', loftst: 'Loft gate and stairs', loft: 'Storage loft' },
     'Pool': { pool2: 'Fountain wall', pool4: 'Shelf between the posts', pool3: 'Spa', lawn1: 'Lawn' },
     'Second floor': { stair: 'Stair hall', bed1: 'Bedroom 1', bath1: 'Bath 1', laundry: 'Laundry', bed2: 'Bedroom 2', bath2: 'Bath 2', bed3: 'Bedroom 3', bath3: 'Bath 3', porch: 'Ocean porch' },
     'Third floor': { kitchen: 'Kitchen', kit2: 'Kitchen, range', kit3: 'Kitchen, refrigerator', dining: 'Dining', living: 'Living room', porch3: 'Ocean porch', bed4: 'Bedroom 4', bath4: 'Bath 4', powder: 'Powder room', office: 'Office' },
@@ -70,7 +71,7 @@ if (S) {
     $('views').innerHTML = k === 'in' ? Object.entries(TABS.in[1]).map(([f, o]) => `<div class="fl" role="group" aria-label="${f}"><span>${f}</span><div class="row">${bt(o)}</div></div>`).join('') : bt(TABS[k][1]); $('views').scrollLeft = 0; $('l-fence').hidden = $('l-plants').hidden = k !== 'out'; $('l-near').hidden = !HOOD || !/out|area|in/.test(k); };
   const setTab = (k, jump) => { mark(k); go(k === 'out' ? 'south' : Object.keys(k === 'in' ? ROOMS : TABS[k][1])[0], jump); };
   // ---- walking around inside: N holds every spot a person can stand, on a 3 inch grid
-  const ray = new THREE.Raycaster(), WALK = /^(t_fl_\w+|f_rug_\w+|oak|tread|tile|limestone|deck|trex|epoxy|rug|rugblue|rugtan|concrete|pavers|grass|sand|street2?)$/, SKIP = /^(railglass|glassedge|glow|drop|cable|led)$/;
+  const ray = new THREE.Raycaster(), WALK = /^(t_fl_\w+|f_rug_\w+|oak|pine|tread|tile|limestone|deck|trex|epoxy|rug|rugblue|rugtan|concrete|pavers|grass|sand|street2?)$/, SKIP = /^(railglass|glassedge|glow|drop|cable|led)$/;
   let N = null, dn = {}, moved = 0, gap = 0; const me = { x: 0, s: 0, h: 0, on: false }, held = new Set(), pad = { f: 0, r: 0 }; let slow = 0, route = [], last = 0, spd = 0, stuck = 0;
   const bytes = b => { const r = atob(b), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
   const useNav = j => { const c = bytes(j.c), h = new Uint16Array(bytes(j.h).buffer), st = new Uint32Array(c.length + 1); for (let i = 0; i < c.length; i++) st[i + 1] = st[i] + c[i]; const of = new Uint32Array(h.length); for (let i = 0; i < c.length; i++) for (let k = st[i]; k < st[i + 1]; k++) of[k] = i; N = { ...j, st, h, of, H: k => j.z0 + h[k] / 100 }; };
