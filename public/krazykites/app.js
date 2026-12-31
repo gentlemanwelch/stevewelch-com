@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4952524;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4951991;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
   out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', lawn: 'Lawn', lawntop: 'Lawn from above', above: 'Above' }],
@@ -16,7 +16,7 @@ const TABS = {
 };
 // The designer's either/or choices, shown in the room they belong to
 const PICKS = {
-  ptile: ['Pool tile', { a: 'As drawn (discontinued)', b: 'Melody Cobalt' }, /^(Covered pool porch|Pool deck)$/], pdk: ['Open pool deck', { a: 'TimberTech boards', b: 'Shell Beige stone' }, /^(Covered pool porch|Pool deck)$/, ['water']],
+  ptile: ['Pool tile', { a: 'As drawn (discontinued)', b: 'Melody Cobalt' }, /^(Covered pool porch|Pool deck)$/],
   lawn: ['Grass depth', { a: 'In line with next door', b: 'Shorter lawn' }, /^(Lawn|Ocean porch|Third floor porch)$/, ['lawn', 'lawntop', 'ocean']], elap: ['Entry wall', { a: 'White shiplap', b: 'Plain' }, /^Entry$/],
   ecab: ['Upper cabinets beside the ocean windows', { a: 'None, as on the plan', b: 'Both sides' }, /^(Kitchen|Dining)$/],
   stool: ['Island stools', { a: 'A: rope back', b: 'C: cane back' }, /^(Kitchen|Dining)$/], cof: ['Coffee table', { a: 'A: block', b: 'B: open shelf' }, /^Living room$/], cons: ['TV console', { a: 'A: blue', b: 'B: burl wood' }, /^Living room$/],
