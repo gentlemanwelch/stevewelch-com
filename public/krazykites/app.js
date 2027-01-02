@@ -1,8 +1,8 @@
 {
-const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4958649;
+const $ = i => document.getElementById(i), stage = $('stage'), canvas = $('c'), SIZE = 4974809;
 const fail = t => { $('msg').textContent = t; $('pct').parentNode.style.display = 'none'; };
 const TABS = {
-  out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', lawn: 'Lawn', lawntop: 'Lawn from above', above: 'Above' }],
+  out:   ['Outside', { front: 'Front', street: 'Street corner', entry: 'Entry', south: 'South windows', pool: 'Pool side', water: 'Pool from above', ocean: 'Ocean side', lawn: 'Lawn', lawntop: 'Lawn from above', bstair: 'Stair to the backyard', above: 'Above' }],
   area:  ['Neighbors', { over: 'From above', row: 'From the street', gap: 'Between the houses', beach: 'From the dunes', walkway: 'Beach walkway', aerial: 'Straight down' }],
   floors:['Floor by floor', { floor3: 'Third floor', floor2: 'Second floor', floor1: 'First floor' }],
   in:    ['Step inside', {
@@ -52,7 +52,7 @@ if (S) {
   const go = (v, jump) => {
     const q = tab === 'ask' ? QS[v.slice(1) - 1] : null, was = inside, wasCut = cut; cur = v; press(v);
     const [p, t, wide] = q ? [q.p, q.t, q.f] : tab === 'in' ? ROOMS[v] : VIEWS[v]; inside = q ? !!q.in : tab === 'in'; block = inside || !HOOD ? '' : p[0] > -12 && p[0] < 80 && p[2] > 60 ? 's' : p[0] > -25 && p[0] < 70 && p[2] < -38 ? 'n' : ''; cut = tab === 'floors' ? +v.slice(5) : 0;
-    S.setSun(/^lawn/.test(v) || v === 'pool' || v === 'ocean' || v === 'porch' || v === 'porch3' || v === 'poolp' || v === 'w_sea' || v === 'beach' || v === 'walkway'); S.r.toneMappingExposure = inside ? 1.2 : 1; ctl.enabled = !inside; fly = null; lens = wide || 60;
+    S.setSun(/^lawn/.test(v) || v === 'pool' || v === 'ocean' || v === 'porch' || v === 'porch3' || v === 'poolp' || v === 'w_sea' || v === 'beach' || v === 'walkway' || v === 'bstair'); S.r.toneMappingExposure = inside ? 1.2 : 1; ctl.enabled = !inside; fly = null; lens = wide || 60;
     if (inside) { S.cam.position.copy(V(p)); face(V(t).sub(V(p))); aim(); }
     else if (jump || calm || was || cut !== wasCut) { S.cam.position.copy(V(p)); ctl.target.copy(V(t)); ctl.update(); }
     else fly = { a: S.cam.position.clone(), b: V(p), c: ctl.target.clone(), d: V(t), t: performance.now(), ms: 900 };
